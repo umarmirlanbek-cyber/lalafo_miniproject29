@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.product_name }} - Детали</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(255, 0, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 0, 128, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-shadow:
+                0 0 10px rgba(0, 255, 255, 0.8),
+                0 0 20px rgba(0, 255, 255, 0.6),
+                0 0 30px rgba(0, 255, 255, 0.4),
+                0 0 40px rgba(255, 0, 255, 0.4);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow:
+                    0 0 10px rgba(0, 255, 255, 0.8),
+                    0 0 20px rgba(0, 255, 255, 0.6),
+                    0 0 30px rgba(0, 255, 255, 0.4),
+                    0 0 40px rgba(255, 0, 255, 0.4);
+            }
+            to {
+                text-shadow:
+                    0 0 20px rgba(0, 255, 255, 1),
+                    0 0 30px rgba(0, 255, 255, 0.8),
+                    0 0 40px rgba(0, 255, 255, 0.6),
+                    0 0 50px rgba(255, 0, 255, 0.6);
+            }
+        }
+
+        .product-detail-card {
+            background: rgba(20, 20, 20, 0.8);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            box-shadow:
+                0 0 20px rgba(0, 255, 255, 0.3),
+                0 0 40px rgba(255, 0, 255, 0.2),
+                inset 0 0 20px rgba(0, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            position: relative;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .product-detail-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg,
+                #00ffff,
+                #ff00ff,
+                #00ffff,
+                #ff00ff);
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% {
+                filter: hue-rotate(0deg);
+            }
+            100% {
+                filter: hue-rotate(360deg);
+            }
+        }
+
+        .product-detail-card:hover::before {
+            opacity: 0.3;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        .product-image-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1a1a1a;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            box-shadow:
+                0 0 15px rgba(0, 255, 255, 0.2),
+                inset 0 0 20px rgba(0, 0, 0, 0.5);
+            min-height: 400px;
+            position: relative;
+        }
+
+        .product-image-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease, filter 0.5s ease;
+            filter: brightness(0.9);
+        }
+
+        .product-image-section:hover img {
+            transform: scale(1.05);
+            filter: brightness(1) saturate(1.2);
+        }
+
+        .no-image {
+            text-align: center;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+        }
+
+        .no-image-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .no-image p {
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .product-info-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-item {
+            background: rgba(10, 10, 10, 0.5);
+            padding: 15px 20px;
+            border-radius: 12px;
+            border-left: 4px solid #00ffff;
+            box-shadow:
+                0 0 10px rgba(0, 255, 255, 0.2),
+                inset 0 0 15px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #00ffff, #ff00ff);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .info-item:hover::before {
+            opacity: 1;
+        }
+
+        .info-item:hover {
+            transform: translateX(5px);
+            border-left-color: #ff00ff;
+            box-shadow:
+                0 0 20px rgba(0, 255, 255, 0.4),
+                inset 0 0 20px rgba(0, 255, 255, 0.1);
+        }
+
+        .info-label {
+            color: #00ffff;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+        }
+
+        .info-value {
+            color: #e0e0e0;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .info-item:hover .info-value {
+            color: #fff;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+        }
+
+        .description-item {
+            grid-column: 1 / -1;
+            background: rgba(10, 10, 10, 0.5);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            box-shadow:
+                0 0 15px rgba(0, 255, 255, 0.2),
+                inset 0 0 20px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+
+        .description-item .info-label {
+            margin-bottom: 10px;
+        }
+
+        .description-item .info-value {
+            line-height: 1.8;
+        }
+
+        .price-highlight {
+            font-size: 28px !important;
+            font-weight: 700;
+            color: #00ffff !important;
+            text-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+        }
+
+        .status-new {
+            color: #00ff88 !important;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+        }
+
+        .status-used {
+            color: #ffaa00 !important;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255, 170, 0, 0.6);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: 3px solid #00ffff;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            background: transparent;
+            color: #00ffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+            box-shadow:
+                0 0 15px rgba(0, 255, 255, 0.3),
+                inset 0 0 15px rgba(0, 255, 255, 0.1);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(0, 255, 255, 0.3);
+            border-radius: 50%;
+            transition: width 0.6s ease, height 0.6s ease, top 0.6s ease, left 0.6s ease;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+        }
+
+        .btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow:
+                0 0 25px rgba(0, 255, 255, 0.6),
+                0 5px 20px rgba(0, 255, 255, 0.4),
+                inset 0 0 25px rgba(0, 255, 255, 0.2);
+            border-color: #00ffff;
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-secondary {
+            border-color: #ff00ff;
+            color: #ff00ff;
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
+            box-shadow:
+                0 0 15px rgba(255, 0, 255, 0.3),
+                inset 0 0 15px rgba(255, 0, 255, 0.1);
+        }
+
+        .btn-secondary::before {
+            background: rgba(255, 0, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 0, 255, 0.2);
+            box-shadow:
+                0 0 25px rgba(255, 0, 255, 0.6),
+                0 5px 20px rgba(255, 0, 255, 0.4),
+                inset 0 0 25px rgba(255, 0, 255, 0.2);
+            border-color: #ff00ff;
+        }
+
+        .btn-danger {
+            border-color: #ff0080;
+            color: #ff0080;
+            text-shadow: 0 0 10px rgba(255, 0, 128, 0.8);
+            box-shadow:
+                0 0 15px rgba(255, 0, 128, 0.3),
+                inset 0 0 15px rgba(255, 0, 128, 0.1);
+        }
+
+        .btn-danger::before {
+            background: rgba(255, 0, 128, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 0, 128, 0.2);
+            box-shadow:
+                0 0 25px rgba(255, 0, 128, 0.6),
+                0 5px 20px rgba(255, 0, 128, 0.4),
+                inset 0 0 25px rgba(255, 0, 128, 0.2);
+            border-color: #ff0080;
+        }
+
+        /* Back button */
+        .back-button-container {
+            position: fixed;
+            top: 40px;
+            left: 40px;
+            z-index: 1000;
+        }
+
+        .back-btn {
+            padding: 12px 25px;
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            border-radius: 10px;
+            background: rgba(20, 20, 20, 0.9);
+            color: #00ffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover {
+            transform: translateX(-5px);
+            border-color: #00ffff;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.6);
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        .back-btn::before {
+            content: '←';
+            font-size: 18px;
+        }
+
+        @media (max-width: 968px) {
+            .product-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .product-image-section {
+                min-height: 300px;
+            }
+
+            .back-button-container {
+                top: 20px;
+                left: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="back-button-container">
+        <a href="{% url 'product_list' %}" class="back-btn">Назад</a>
+    </div>
+
+    <div class="container">
+        <h1>{{ product.product_name }}</h1>
+
+        <div class="product-detail-card">
+            <div class="product-content">
+                <div class="product-image-section">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.product_name }}">
+                    {% else %}
+                        <div class="no-image">
+                            <div class="no-image-icon">📷</div>
+                            <p>Фото отсутствует</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="product-info-section">
+                    <div class="info-item">
+                        <div class="info-label">Название</div>
+                        <div class="info-value">{{ product.product_name }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Цена</div>
+                        <div class="info-value price-highlight">{{ product.price }} ₽</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Номер телефона</div>
+                        <div class="info-value">{{ product.phone }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Состояние</div>
+                        {% if product.product_type %}
+                            <div class="info-value status-new">✨ Новый</div>
+                        {% else %}
+                            <div class="info-value status-used">🔄 Б/У</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Категория</div>
+                        <div class="info-value">{{ product.category }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Владелец</div>
+                        <div class="info-value">{{ product.owner }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Дата создания</div>
+                        <div class="info-value">{{ product.created_date|date:"d.m.Y H:i" }}</div>
+                    </div>
+                </div>
+
+                {% if product.description %}
+                <div class="description-item">
+                    <div class="info-label">Описание</div>
+                    <div class="info-value">{{ product.description }}</div>
+                </div>
+                {% endif %}
+
+                <div class="button-group" style="grid-column: 1 / -1;">
+                    <a href="#" class="btn"><span>📞 Связаться</span></a>
+                    <a href="#" class="btn btn-secondary"><span>💗 В избранное</span></a>
+                </div>
+
+                <div class="button-group" style="grid-column: 1 / -1; margin-top: 10px;">
+                    <a href="{% url 'product_update' product.id %}" class="btn btn-secondary"><span>✏️ Редактировать</span></a>
+                    <a href="{% url 'product_delete' product.id %}" class="btn btn-danger"><span>🗑️ Удалить</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
